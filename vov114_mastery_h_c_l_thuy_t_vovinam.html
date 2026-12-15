@@ -1,0 +1,1256 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VOV114 Mastery - Ôn Thi Lý Thuyết Vovinam FPTU</title>
+    <!-- Tải Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Tải Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <!-- Tải Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        bgMain: '#F8FAFC',
+                        ink: '#18181B',
+                        limeAccent: '#D9F99D',
+                        limeDark: '#65A30D',
+                    },
+                    boxShadow: {
+                        'bento': '0 1px 3px 0 rgba(24, 24, 27, 0.04), 0 1px 2px -1px rgba(24, 24, 27, 0.03)',
+                        'bento-hover': '0 10px 25px -5px rgba(24, 24, 27, 0.06), 0 8px 10px -6px rgba(24, 24, 27, 0.04)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #F8FAFC;
+            color: #18181B;
+            -webkit-font-smoothing: antialiased;
+        }
+        /* Thanh cuộn tinh tế */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #CBD5E1;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94A3B8;
+        }
+        /* Hiệu ứng lật thẻ mượt */
+        .card-transition {
+            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+        /* Input điền khuyết inline */
+        .cloze-input {
+            border-bottom: 2px solid #94A3B8;
+            background-color: #F1F5F9;
+            padding: 1px 6px;
+            margin: 2px 2px;
+            border-radius: 6px;
+            font-weight: 600;
+            color: #18181B;
+            text-align: center;
+            transition: all 0.15s ease;
+            outline: none;
+        }
+        .cloze-input:focus {
+            border-bottom-color: #18181B;
+            background-color: #FEF9C3;
+            box-shadow: 0 0 0 2px rgba(217, 249, 157, 0.8);
+        }
+        .cloze-correct {
+            border-bottom-color: #16A34A !important;
+            background-color: #DCFCE7 !important;
+            color: #15803D !important;
+        }
+        .cloze-wrong {
+            border-bottom-color: #DC2626 !important;
+            background-color: #FEE2E2 !important;
+            color: #B91C1C !important;
+        }
+        /* Keyword highlight */
+        .kw-highlight {
+            background-color: #D9F99D;
+            color: #18181B;
+            font-weight: 700;
+            padding: 1px 5px;
+            border-radius: 5px;
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+    <!-- Thông báo Toast (Thay thế alert) -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Header Bento Bar -->
+    <header class="sticky top-0 z-30 bg-[#F8FAFC]/90 backdrop-blur-md border-b border-zinc-200/80">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+            <!-- Brand & Mã môn -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-2xl bg-[#18181B] text-[#D9F99D] flex items-center justify-center font-extrabold text-lg shadow-sm">
+                    VOV
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="font-extrabold text-base sm:text-lg tracking-tight text-[#18181B]">Lý Thuyết Vovinam</h1>
+                        <span class="px-2 py-0.5 text-xs font-bold rounded-lg bg-[#D9F99D] text-[#18181B] border border-lime-300">VOV114 • FPTU</span>
+                    </div>
+                    <p class="text-xs text-zinc-500 hidden sm:block">Hệ thống ghi nhớ chủ động 10 câu hỏi thi vấn đáp</p>
+                </div>
+            </div>
+
+            <!-- Thanh công cụ bên phải -->
+            <div class="flex items-center gap-2">
+                <button onclick="openJsonModal()" class="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-zinc-700 bg-white hover:bg-zinc-100 border border-zinc-200 rounded-xl shadow-bento transition">
+                    <i data-lucide="file-json" class="w-4 h-4 text-zinc-500"></i>
+                    <span>Dữ liệu JSON</span>
+                </button>
+                <button onclick="confirmResetProgress()" class="flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-zinc-700 bg-white hover:bg-red-50 hover:text-red-600 hover:border-red-200 border border-zinc-200 rounded-xl shadow-bento transition" title="Đặt lại tiến độ học">
+                    <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                    <span class="hidden sm:inline">Đặt lại</span>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Bento Grid Layout -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        
+        <!-- CỘT TRÁI (4/12 ~ 33%): Tiến độ & Danh sách 10 câu -->
+        <aside class="lg:col-span-4 flex flex-col gap-4">
+            
+            <!-- Bento Card 1: Tổng quan tiến độ -->
+            <div class="bg-white rounded-3xl p-5 border border-zinc-200/90 shadow-bento">
+                <div class="flex items-center justify-between mb-3">
+                    <span class="text-xs font-bold uppercase tracking-wider text-zinc-400">Tiến độ thuộc bài</span>
+                    <span id="progress-percent" class="text-sm font-extrabold px-2.5 py-0.5 rounded-full bg-[#D9F99D] text-[#18181B]">0%</span>
+                </div>
+                
+                <!-- Progress bar -->
+                <div class="w-full h-3 bg-zinc-100 rounded-full overflow-hidden mb-4 border border-zinc-200/60">
+                    <div id="progress-bar" class="h-full bg-[#18181B] transition-all duration-500 rounded-full" style="width: 0%"></div>
+                </div>
+
+                <!-- Thống kê 3 trạng thái -->
+                <div class="grid grid-cols-3 gap-2 text-center">
+                    <div class="bg-zinc-50 rounded-2xl p-2.5 border border-zinc-100">
+                        <div id="stat-new" class="text-lg font-extrabold text-zinc-700">10</div>
+                        <div class="text-[11px] font-medium text-zinc-500">Mới học</div>
+                    </div>
+                    <div class="bg-amber-50/70 rounded-2xl p-2.5 border border-amber-200/60">
+                        <div id="stat-hard" class="text-lg font-extrabold text-amber-700">0</div>
+                        <div class="text-[11px] font-medium text-amber-700">Hay quên</div>
+                    </div>
+                    <div class="bg-lime-50 rounded-2xl p-2.5 border border-lime-300/70">
+                        <div id="stat-mastered" class="text-lg font-extrabold text-lime-800">0</div>
+                        <div class="text-[11px] font-medium text-lime-800">Đã thuộc</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Bento Card 2: Danh sách câu hỏi & Bộ lọc -->
+            <div class="bg-white rounded-3xl p-4 border border-zinc-200/90 shadow-bento flex flex-col">
+                <div class="flex items-center justify-between px-1 mb-3">
+                    <h2 class="text-sm font-bold text-[#18181B] flex items-center gap-2">
+                        <i data-lucide="list-checks" class="w-4 h-4"></i>
+                        <span>Danh sách câu hỏi</span>
+                    </h2>
+                    <!-- Bộ lọc -->
+                    <div class="flex bg-zinc-100 p-0.5 rounded-xl text-xs font-semibold">
+                        <button onclick="setFilter('all')" id="filter-all" class="px-2.5 py-1 rounded-lg bg-white text-[#18181B] shadow-xs transition">Tất cả</button>
+                        <button onclick="setFilter('hard')" id="filter-hard" class="px-2.5 py-1 rounded-lg text-zinc-500 hover:text-[#18181B] transition">Hay quên</button>
+                    </div>
+                </div>
+
+                <!-- Danh sách cuộn -->
+                <div id="question-list" class="flex flex-col gap-2 max-h-[54vh] overflow-y-auto pr-1">
+                    <!-- Render qua JS -->
+                </div>
+            </div>
+        </aside>
+
+        <!-- CỘT PHẢI (8/12 ~ 67%): Khu vực học tương tác chính -->
+        <section class="lg:col-span-8 flex flex-col gap-4">
+            
+            <!-- Bento Card Top: Bộ chuyển đổi 3 chế độ học -->
+            <div class="bg-white rounded-3xl p-2 border border-zinc-200/90 shadow-bento flex flex-wrap items-center justify-between gap-2">
+                <div class="grid grid-cols-3 gap-1.5 w-full sm:w-auto flex-1">
+                    <button onclick="switchMode('flashcard')" id="tab-flashcard" class="mode-tab flex items-center justify-center gap-2 py-2.5 px-3 rounded-2xl text-xs sm:text-sm font-bold bg-[#18181B] text-white transition">
+                        <i data-lucide="layers" class="w-4 h-4"></i>
+                        <span>1. Flashcard</span>
+                    </button>
+                    <button onclick="switchMode('cloze')" id="tab-cloze" class="mode-tab flex items-center justify-center gap-2 py-2.5 px-3 rounded-2xl text-xs sm:text-sm font-bold text-zinc-600 hover:bg-zinc-100 transition">
+                        <i data-lucide="text-cursor-input" class="w-4 h-4"></i>
+                        <span>2. Điền khuyết</span>
+                    </button>
+                    <button onclick="switchMode('recall')" id="tab-recall" class="mode-tab flex items-center justify-center gap-2 py-2.5 px-3 rounded-2xl text-xs sm:text-sm font-bold text-zinc-600 hover:bg-zinc-100 transition">
+                        <i data-lucide="brain-circuit" class="w-4 h-4"></i>
+                        <span>3. Gõ mù & Diff</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Bento Card Center: Thẻ học trung tâm -->
+            <div class="bg-white rounded-3xl border border-zinc-200/90 shadow-bento overflow-hidden flex flex-col min-h-[470px]">
+                
+                <!-- Header của thẻ câu hỏi -->
+                <div class="px-6 py-4 border-b border-zinc-100 flex flex-wrap items-center justify-between gap-3 bg-zinc-50/50">
+                    <div class="flex items-center gap-2.5">
+                        <span id="current-q-badge" class="px-3 py-1 rounded-xl bg-[#18181B] text-[#D9F99D] font-extrabold text-xs tracking-wide">
+                            CÂU 01 / 10
+                        </span>
+                        <span id="current-status-pill" class="px-2.5 py-1 rounded-xl text-xs font-semibold bg-zinc-200/70 text-zinc-700">
+                            Mới học
+                        </span>
+                    </div>
+
+                    <!-- Công cụ hỗ trợ nhanh: Đọc TTS & Đánh dấu mức độ thuộc -->
+                    <div class="flex items-center gap-2">
+                        <button onclick="speakCurrentText()" id="btn-tts" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white hover:bg-[#D9F99D]/40 border border-zinc-200 text-xs font-semibold text-zinc-700 transition" title="Nghe đọc tiếng Việt (Phím R)">
+                            <i data-lucide="volume-2" class="w-4 h-4 text-[#18181B]"></i>
+                            <span>Nghe đọc</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Nội dung Câu hỏi (Luôn hiển thị rõ ràng) -->
+                <div class="px-6 pt-6 pb-4">
+                    <div class="text-[11px] font-bold uppercase tracking-wider text-zinc-400 mb-1.5">Câu hỏi thi vấn đáp</div>
+                    <h3 id="question-title" class="text-lg sm:text-xl font-extrabold text-[#18181B] leading-snug">
+                        <!-- Render câu hỏi -->
+                    </h3>
+                </div>
+
+                <!-- KHU VỰC TƯƠNG TÁC THEO TỪNG CHẾ ĐỘ -->
+                <div class="px-6 pb-6 flex-1 flex flex-col">
+                    
+                    <!-- ================= CHẾ ĐỘ 1: FLASHCARD ================= -->
+                    <div id="view-flashcard" class="flex-1 flex flex-col">
+                        <!-- Thanh điều khiển Flashcard -->
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                            <button onclick="toggleKeywords()" id="btn-toggle-kw" class="flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-[#D9F99D] text-[#18181B] border border-lime-300 transition">
+                                <i data-lucide="highlighter" class="w-3.5 h-3.5"></i>
+                                <span>Bôi đậm từ khóa: BẬT</span>
+                            </button>
+                            <span class="text-xs text-zinc-400 hidden sm:inline">Nhấn <kbd class="px-1.5 py-0.5 bg-zinc-100 border border-zinc-300 rounded text-[11px] font-mono text-zinc-700">Space</kbd> hoặc chạm vào khung dưới để lật</span>
+                        </div>
+
+                        <!-- Vùng lật thẻ -->
+                        <div onclick="flipFlashcard()" id="flashcard-box" class="flex-1 rounded-2xl border-2 border-dashed border-zinc-200 hover:border-zinc-400 bg-zinc-50/70 p-6 cursor-pointer flex flex-col justify-center transition relative group min-h-[230px]">
+                            <!-- Mặt trước (Ẩn đáp án) -->
+                            <div id="fc-front" class="text-center py-8">
+                                <div class="w-12 h-12 rounded-2xl bg-white border border-zinc-200 shadow-xs flex items-center justify-center mx-auto mb-3 group-hover:scale-105 transition">
+                                    <i data-lucide="eye" class="w-6 h-6 text-[#18181B]"></i>
+                                </div>
+                                <p class="font-bold text-zinc-700 text-sm sm:text-base">Tự nhẩm lại câu trả lời trong đầu trước</p>
+                                <p class="text-xs text-zinc-400 mt-1">Chạm vào đây hoặc nhấn phím Space để xem đáp án chuẩn</p>
+                            </div>
+
+                            <!-- Mặt sau (Hiện đáp án) -->
+                            <div id="fc-back" class="hidden text-left">
+                                <div class="flex items-center justify-between mb-2">
+                                    <span class="text-[11px] font-bold uppercase tracking-wider text-lime-700 bg-lime-100 px-2 py-0.5 rounded-md">Đáp án chuẩn VOV114</span>
+                                    <span class="text-xs text-zinc-400">Chạm để úp thẻ</span>
+                                </div>
+                                <div id="fc-answer-content" class="text-sm sm:text-base text-zinc-800 leading-relaxed whitespace-pre-line font-medium">
+                                    <!-- Nội dung đáp án -->
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ================= CHẾ ĐỘ 2: ĐIỀN KHUYẾT ================= -->
+                    <div id="view-cloze" class="hidden flex-1 flex flex-col">
+                        <!-- Thanh chọn độ khó % ẩn từ -->
+                        <div class="flex flex-wrap items-center justify-between gap-2 mb-3 bg-zinc-50 p-2.5 rounded-2xl border border-zinc-200/70">
+                            <div class="flex items-center gap-1.5">
+                                <span class="text-xs font-bold text-zinc-500 mr-1">Mức độ ẩn:</span>
+                                <button onclick="setClozeRatio(0.3)" id="cloze-30" class="cloze-ratio-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-[#18181B] text-white transition">30% (Dễ)</button>
+                                <button onclick="setClozeRatio(0.6)" id="cloze-60" class="cloze-ratio-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-zinc-600 border border-zinc-200 hover:bg-zinc-100 transition">60% (Vừa)</button>
+                                <button onclick="setClozeRatio(0.9)" id="cloze-90" class="cloze-ratio-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-zinc-600 border border-zinc-200 hover:bg-zinc-100 transition">90% (Khó)</button>
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <button onclick="hintFirstMissingCloze()" class="flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-100 text-amber-800 hover:bg-amber-200 transition" title="Gợi ý chữ cái đầu cho ô đang chọn hoặc ô trống đầu tiên">
+                                    <i data-lucide="lightbulb" class="w-3.5 h-3.5"></i>
+                                    <span>Gợi ý chữ đầu</span>
+                                </button>
+                                <button onclick="generateClozeTest()" class="flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-semibold bg-white text-zinc-700 border border-zinc-200 hover:bg-zinc-100 transition">
+                                    <i data-lucide="shuffle" class="w-3.5 h-3.5"></i>
+                                    <span>Đổi đề</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Vùng đoạn văn điền khuyết -->
+                        <div id="cloze-container" class="flex-1 rounded-2xl border border-zinc-200 bg-white p-5 text-sm sm:text-base leading-loose text-zinc-800 overflow-y-auto max-h-[300px]">
+                            <!-- Render các từ và ô input -->
+                        </div>
+
+                        <!-- Kết quả & Nút kiểm tra Cloze -->
+                        <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
+                            <div id="cloze-feedback" class="text-xs font-bold text-zinc-500">
+                                Điền vào các ô trống (ưu tiên từ khóa quan trọng), nhấn Enter để kiểm tra.
+                            </div>
+                            <div class="flex items-center gap-2">
+                                <button onclick="revealAllCloze()" class="px-3.5 py-2 rounded-xl text-xs font-bold text-zinc-600 bg-zinc-100 hover:bg-zinc-200 transition">
+                                    Hiện đáp án
+                                </button>
+                                <button onclick="checkClozeAnswers()" class="px-4 py-2 rounded-xl text-xs font-bold bg-[#18181B] text-[#D9F99D] hover:bg-zinc-800 shadow-xs transition">
+                                    Kiểm tra ô trống
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- ================= CHẾ ĐỘ 3: GÕ MÙ & SO SÁNH DIFF ================= -->
+                    <div id="view-recall" class="hidden flex-1 flex flex-col">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-xs font-semibold text-zinc-500">Gõ lại toàn bộ nội dung câu trả lời từ trí nhớ:</span>
+                            <span id="recall-word-count" class="text-xs font-mono text-zinc-400">0 từ</span>
+                        </div>
+
+                        <textarea id="recall-textarea" rows="5" oninput="updateRecallWordCount()" placeholder="Nhập câu trả lời của bạn tại đây... (Nhấn Ctrl + Enter để chấm điểm)" class="w-full rounded-2xl border border-zinc-300 focus:border-[#18181B] focus:ring-2 focus:ring-[#D9F99D] p-4 text-sm sm:text-base text-zinc-800 leading-relaxed outline-none transition resize-none bg-zinc-50/50 focus:bg-white"></textarea>
+
+                        <div class="mt-3 flex items-center justify-between gap-2">
+                            <button onclick="clearRecallInput()" class="px-3.5 py-2 rounded-xl text-xs font-bold text-zinc-600 bg-zinc-100 hover:bg-zinc-200 transition">
+                                Xóa viết lại
+                            </button>
+                            <button onclick="evaluateBlindRecall()" class="flex items-center gap-1.5 px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-[#18181B] text-[#D9F99D] hover:bg-zinc-800 shadow-sm transition">
+                                <i data-lucide="check-circle-2" class="w-4 h-4"></i>
+                                <span>Chấm điểm & So sánh Diff</span>
+                            </button>
+                        </div>
+
+                        <!-- Bảng kết quả Diff -->
+                        <div id="diff-result-box" class="hidden mt-4 rounded-2xl border border-zinc-200 bg-zinc-50 p-4">
+                            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-3 border-b border-zinc-200">
+                                <div class="flex items-center gap-2">
+                                    <span class="text-xs font-bold uppercase text-zinc-500">Độ chính xác:</span>
+                                    <span id="diff-score-badge" class="px-3 py-0.5 rounded-full text-sm font-extrabold bg-[#D9F99D] text-[#18181B]">0%</span>
+                                </div>
+                                <div class="flex items-center gap-3 text-[11px] font-semibold">
+                                    <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-emerald-200 border border-emerald-500 inline-block"></span> Đúng</span>
+                                    <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-amber-200 border border-amber-500 inline-block"></span> Bị thiếu</span>
+                                    <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-xs bg-rose-200 border border-rose-500 inline-block"></span> Dư / Sai</span>
+                                </div>
+                            </div>
+                            <div id="diff-output" class="text-sm sm:text-base leading-loose whitespace-pre-wrap font-medium">
+                                <!-- Render kết quả diff từng từ -->
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+
+                <!-- Footer điều hướng & Đánh giá mức độ thuộc -->
+                <div class="px-6 py-4 bg-zinc-50 border-t border-zinc-200/80 flex flex-wrap items-center justify-between gap-3">
+                    <!-- Nút lùi / tiến câu -->
+                    <div class="flex items-center gap-2">
+                        <button onclick="prevQuestion()" class="flex items-center gap-1 px-3.5 py-2 rounded-xl bg-white hover:bg-zinc-100 border border-zinc-200 text-xs font-bold text-zinc-700 shadow-2xs transition" title="Phím mũi tên Trái">
+                            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+                            <span>Câu trước</span>
+                        </button>
+                        <button onclick="nextQuestion()" class="flex items-center gap-1 px-3.5 py-2 rounded-xl bg-white hover:bg-zinc-100 border border-zinc-200 text-xs font-bold text-zinc-700 shadow-2xs transition" title="Phím mũi tên Phải">
+                            <span>Câu sau</span>
+                            <i data-lucide="chevron-right" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+
+                    <!-- Đánh dấu trạng thái thuộc bài -->
+                    <div class="flex items-center gap-1.5">
+                        <span class="text-xs font-semibold text-zinc-400 mr-1 hidden sm:inline">Đánh dấu:</span>
+                        <button onclick="setQuestionStatus('new')" id="btn-status-new" class="px-3 py-2 rounded-xl text-xs font-bold border border-zinc-200 bg-white text-zinc-600 hover:bg-zinc-100 transition">
+                            Mới học
+                        </button>
+                        <button onclick="setQuestionStatus('hard')" id="btn-status-hard" class="px-3 py-2 rounded-xl text-xs font-bold border border-amber-200 bg-amber-50 text-amber-800 hover:bg-amber-100 transition">
+                            Hay quên
+                        </button>
+                        <button onclick="setQuestionStatus('mastered')" id="btn-status-mastered" class="px-3 py-2 rounded-xl text-xs font-bold border border-lime-400 bg-[#D9F99D] text-[#18181B] hover:bg-lime-300 transition">
+                            ✓ Đã thuộc
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Thanh gợi ý phím tắt -->
+            <div class="bg-white/70 rounded-2xl px-4 py-2.5 border border-zinc-200/70 flex flex-wrap items-center justify-between gap-2 text-[11px] text-zinc-500">
+                <div class="flex flex-wrap items-center gap-3">
+                    <span><kbd class="px-1.5 py-0.5 bg-white border border-zinc-200 rounded font-mono text-zinc-700">←</kbd> <kbd class="px-1.5 py-0.5 bg-white border border-zinc-200 rounded font-mono text-zinc-700">→</kbd> Chuyển câu</span>
+                    <span><kbd class="px-1.5 py-0.5 bg-white border border-zinc-200 rounded font-mono text-zinc-700">Space</kbd> Lật thẻ</span>
+                    <span><kbd class="px-1.5 py-0.5 bg-white border border-zinc-200 rounded font-mono text-zinc-700">1</kbd> <kbd class="px-1.5 py-0.5 bg-white border border-zinc-200 rounded font-mono text-zinc-700">2</kbd> <kbd class="px-1.5 py-0.5 bg-white border border-zinc-200 rounded font-mono text-zinc-700">3</kbd> Đổi chế độ</span>
+                </div>
+                <span class="font-medium text-zinc-400">Dữ liệu tự động lưu trên trình duyệt</span>
+            </div>
+        </section>
+    </main>
+
+    <!-- MODAL NHẬP / XUẤT DỮ LIỆU JSON -->
+    <div id="json-modal" class="hidden fixed inset-0 z-50 bg-zinc-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-2xl w-full border border-zinc-200 shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+            <div class="px-6 py-4 border-b border-zinc-100 flex items-center justify-between">
+                <div>
+                    <h3 class="font-extrabold text-base text-[#18181B]">Quản lý dữ liệu câu hỏi (JSON)</h3>
+                    <p class="text-xs text-zinc-500">Tùy chỉnh hoặc nạp bộ câu hỏi mới cho các môn VOV124, VOV134...</p>
+                </div>
+                <button onclick="closeJsonModal()" class="p-2 rounded-xl hover:bg-zinc-100 text-zinc-500">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            
+            <div class="p-6 flex-1 overflow-y-auto flex flex-col gap-3">
+                <div class="flex items-center justify-between">
+                    <span class="text-xs font-bold text-zinc-600">Định dạng mảng JSON chuẩn:</span>
+                    <div class="flex gap-2">
+                        <button onclick="copyJsonToClipboard()" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-zinc-100 hover:bg-zinc-200 text-zinc-700 transition">
+                            Sao chép JSON
+                        </button>
+                        <button onclick="restoreDefaultVov114()" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 transition">
+                            Khôi phục gốc VOV114
+                        </button>
+                    </div>
+                </div>
+                <textarea id="json-editor" rows="12" class="w-full font-mono text-xs p-4 rounded-2xl border border-zinc-300 bg-zinc-50 focus:bg-white focus:border-[#18181B] outline-none leading-relaxed"></textarea>
+            </div>
+
+            <div class="px-6 py-4 bg-zinc-50 border-t border-zinc-100 flex justify-end gap-2">
+                <button onclick="closeJsonModal()" class="px-4 py-2 rounded-xl text-xs font-bold text-zinc-600 hover:bg-zinc-200 transition">Đóng</button>
+                <button onclick="saveJsonData()" class="px-5 py-2 rounded-xl text-xs font-bold bg-[#18181B] text-[#D9F99D] hover:bg-zinc-800 transition">Lưu & Áp dụng</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL XÁC NHẬN ĐẶT LẠI TIẾN ĐỘ (Thay thế confirm()) -->
+    <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-zinc-900/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 border border-zinc-200 shadow-2xl text-center">
+            <div class="w-12 h-12 rounded-2xl bg-red-50 text-red-600 flex items-center justify-center mx-auto mb-3">
+                <i data-lucide="alert-triangle" class="w-6 h-6"></i>
+            </div>
+            <h3 class="font-extrabold text-base text-[#18181B] mb-1">Đặt lại toàn bộ tiến độ?</h3>
+            <p class="text-xs text-zinc-500 mb-5">Tất cả 10 câu hỏi sẽ được đưa về trạng thái "Mới học". Dữ liệu câu hỏi vẫn được giữ nguyên.</p>
+            <div class="flex gap-2 justify-center">
+                <button onclick="closeResetModal()" class="flex-1 py-2.5 rounded-xl text-xs font-bold bg-zinc-100 hover:bg-zinc-200 text-zinc-700 transition">Hủy bỏ</button>
+                <button onclick="executeResetProgress()" class="flex-1 py-2.5 rounded-xl text-xs font-bold bg-red-600 hover:bg-red-700 text-white transition">Đồng ý đặt lại</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // =========================================================================
+        // 1. DỮ LIỆU GỐC CHUẨN HÓA 10 CÂU LÝ THUYẾT VOV114 (ĐH FPT)
+        // =========================================================================
+        const DEFAULT_VOV114_DATA = [
+            {
+                id: 1,
+                question: "Hãy cho biết danh tính, ngày sinh, nơi sinh, ngày qua đời, nơi qua đời của cố Võ sư Sáng tổ môn phái Vovinam - Việt võ đạo?",
+                answer: "- Cố Võ sư Sáng tổ môn phái Vovinam - Việt võ đạo tên là Nguyễn Lộc. Ông sinh ngày mồng 8 tháng 4 năm Nhâm Tý (1912) tại làng Hữu Bằng, huyện Thạch Thất, tỉnh Sơn Tây (nay thuộc tỉnh Hà Nội) và qua đời ngày mồng 4 tháng 4 năm Canh Tý (1960) tại Sài Gòn (nay là TP. Hồ Chí Minh)."
+            },
+            {
+                id: 2,
+                question: "Cố Võ sư Sáng tổ Nguyễn Lộc hoàn thành việc nghiên cứu Vovinam năm nào? Cuộc biểu diễn Vovinam đầu tiên được tổ chức tại đâu?",
+                answer: "- Cố Võ sư Sáng tổ Nguyễn Lộc hoàn thành việc nghiên cứu Vovinam năm 1938 và cuộc biểu diễn Vovinam đầu tiên được tổ chức tại Nhà hát Lớn Hà Nội vào mùa thu năm 1939."
+            },
+            {
+                id: 3,
+                question: "Vovinam là gì?",
+                answer: "Vovinam được quốc tế hóa của từ Võ Việt Nam. Về nội dung Vovinam có 2 phần: Võ thuật Việt Nam (Việt võ thuật) và Võ đạo Việt Nam (Việt võ đạo). Vovinam là gốc rễ, cội nguồn, còn Việt võ đạo là hoa trái. Gọi Vovinam hay Việt võ đạo đều được nhưng gọi đầy đủ nhất là Vovinam - Việt võ đạo."
+            },
+            {
+                id: 4,
+                question: "Hãy cho biết danh tính, năm sinh, nơi sinh, ngày qua đời, nơi qua đời của Võ sư Chưởng môn của môn phái Vovinam - Việt võ đạo?",
+                answer: "- Cố Võ sư Lê Sáng là Chưởng môn của môn phái Vovinam - Việt võ đạo. Ông sinh vào mùa thu năm 1920 tại Hà Nội, mất ngày 27 tháng 9 năm 2010 tại TP. Hồ Chí Minh."
+            },
+            {
+                id: 5,
+                question: "Khi Nghiêm lễ Việt võ đạo sinh đặt bàn tay phải lên trái tim với ý nghĩa gì?",
+                answer: "- Khi Nghiêm lễ Việt võ đạo sinh đặt bàn tay phải lên trái tim có ý nghĩa bàn tay thép đặt lên trái tim từ ái, đức dũng đi đôi với lòng nhân, Võ thuật gắn liền với Võ đạo. Việt võ đạo sinh chỉ được dùng võ để cảnh cáo, cảm hóa người, chứ không phải để gây hấn, trả thù người."
+            },
+            {
+                id: 6,
+                question: "Ý nghĩa của cách thắt đai môn Vovinam - Việt võ đạo?",
+                answer: "- Đai Vovinam theo quy chuẩn thắt 2 vòng, vòng trong là Âm (Nhu), vòng ngoài là Dương (Cương), nút thắt giao nhau biểu trưng cho sự Cương Nhu phối triển. Bên trái có chữ Vovinam, bên phải có chữ Việt võ đạo."
+            },
+            {
+                id: 7,
+                question: "Kỷ luật Việt võ đạo là gì?",
+                answer: "- Kỷ luật Việt võ đạo là kỷ luật tự giác, nghĩa là tự mình hiểu và tôn trọng kỷ luật, trông gương người mà thực hiện. Người trên muốn hướng dẫn người dưới điều gì thì người trên phải làm gương trước. Tuy nhiên đã trông gương người trên, đã nhắc nhở rồi mà người dưới không chấp hành thì phải chịu hình thức kỷ luật hoặc đào thải."
+            },
+            {
+                id: 8,
+                question: "Mục đích học Vovinam là gì?",
+                answer: "Quan niệm thông thường của người tập võ là để tự vệ. VVĐS tập võ cho thân thể khoẻ mạnh, trí tuệ minh mẫn, tâm hồn cao thượng để học tập, lao động, bảo vệ sự sống, đấu tranh cho lẽ phải và phục vụ tổ quốc."
+            },
+            {
+                id: 9,
+                question: "Vovinam - Việt võ đạo có mấy màu đai? Ý nghĩa từng màu đai?",
+                answer: "1. Vovinam - Việt võ đạo có 4 màu đai: Xanh, Vàng, Đỏ, Trắng.\n2. Ý nghĩa từng màu đai:\n- XANH: Tượng trưng cho màu hy vọng và biển cả, với ý nghĩa người võ sinh đang nuôi hy vọng tiến sâu vào ngành võ thuật và tu dưỡng tinh thần võ đạo.\n- VÀNG: Tượng trưng cho màu Vương đạo Á Đông, với ý nghĩa võ thuật và tinh thần võ đạo đã bắt đầu ngấm vào da thịt và tâm hồn của người môn sinh.\n- ĐỎ: Tượng trưng cho màu máu, màu của lửa sống hào hùng kiên quyết, với ý nghĩa võ thuật và tinh thần võ đạo đã ngấm vào máu huyết, đang lưu thông trong thân thể của người môn sinh.\n- TRẮNG: Tượng trưng cho màu xương, với ý nghĩa võ thuật và tinh thần võ đạo đã ngấm sâu vào xương tuỷ, biến căn cốt con người biểu trưng cho tinh hoa môn phái."
+            },
+            {
+                id: 10,
+                question: "Trình bày hệ thống đẳng cấp hiện nay của môn Vovinam - Việt võ đạo?",
+                answer: "1. Đai xanh (Lam đai) có 4 cấp: Đai xanh như màu áo chưa qua khoá thi nào thì không tính cấp. Thời gian tập 3 tháng.\n+ Lam đai. Thời gian tập 3 tháng.\n+ Lam đai đệ Nhất cấp. Thời gian tập 6 tháng.\n+ Lam đai đệ Nhị cấp. Thời gian tập 6 tháng.\n+ Lam đai đệ Tam cấp. Thời gian tập 12 tháng.\n2. Đai vàng (Hoàng đai) có 4 cấp:\n+ Hoàng đai. Thời gian tập 2 năm.\n+ Hoàng đai đệ Nhất cấp. Thời gian tập 2 năm.\n+ Hoàng đai đệ Nhị cấp. Thời gian tập 3 năm.\n+ Hoàng đai đệ Tam cấp. Thời gian tập 4 năm.\n3. Đai đỏ (Hồng đai) có 7 cấp: Mỗi cấp thời gian tập là 6 năm, riêng cấp Chuẩn Hồng đai là thời gian tập là 5 năm.\n+ Chuẩn Hồng đai.\n+ Hồng đai đệ Nhất cấp.\n+ Hồng đai đệ Nhị cấp.\n+ Hồng đai đệ Tam cấp.\n+ Hồng đai đệ Tứ cấp.\n+ Hồng đai đệ Ngũ cấp.\n+ Hồng đai đệ Lục cấp.\n4. Đai trắng (Bạch đai) chỉ có 1 cấp. Thời gian tập là vô định. Đây là đai dành cho một người lãnh đạo cao nhất của Môn phái."
+            }
+        ];
+
+        // Danh sách từ khóa quan trọng (Regex) để bôi đậm & ưu tiên ẩn trong Cloze
+        const KEYWORD_PATTERNS = [
+            /Nguyễn Lộc/g, /Lê Sáng/g,
+            /mồng 8 tháng 4 năm Nhâm Tý \(1912\)/g, /mồng 4 tháng 4 năm Canh Tý \(1960\)/g,
+            /làng Hữu Bằng, huyện Thạch Thất, tỉnh Sơn Tây/g, /Sài Gòn/g,
+            /năm 1938/g, /Nhà hát Lớn Hà Nội/g, /mùa thu năm 1939/g,
+            /Võ Việt Nam/g, /2 phần/g, /Việt võ thuật/g, /Việt võ đạo/g, /gốc rễ, cội nguồn/g, /hoa trái/g,
+            /mùa thu năm 1920/g, /ngày 27 tháng 9 năm 2010/g, /Hà Nội/g, /TP\. Hồ Chí Minh/g,
+            /bàn tay thép đặt lên trái tim từ ái/g, /đức dũng đi đôi với lòng nhân/g, /Võ thuật gắn liền với Võ đạo/g, /cảnh cáo, cảm hóa người/g, /gây hấn, trả thù người/g,
+            /2 vòng/g, /Âm \(Nhu\)/g, /Dương \(Cương\)/g, /Cương Nhu phối triển/g,
+            /kỷ luật tự giác/g, /làm gương trước/g, /kỷ luật hoặc đào thải/g,
+            /tự vệ/g, /thân thể khoẻ mạnh, trí tuệ minh mẫn, tâm hồn cao thượng/g, /bảo vệ sự sống, đấu tranh cho lẽ phải và phục vụ tổ quốc/g,
+            /4 màu đai: Xanh, Vàng, Đỏ, Trắng/g, /hy vọng và biển cả/g, /Vương đạo Á Đông/g, /màu máu, màu của lửa sống hào hùng kiên quyết/g, /màu xương/g, /tinh hoa môn phái/g,
+            /Lam đai/g, /Hoàng đai/g, /Hồng đai/g, /Bạch đai/g, /Chuẩn Hồng đai/g,
+            /4 cấp/g, /7 cấp/g, /1 cấp/g, /3 tháng/g, /6 tháng/g, /12 tháng/g, /2 năm/g, /3 năm/g, /4 năm/g, /5 năm/g, /6 năm/g, /vô định/g
+        ];
+
+        // =========================================================================
+        // 2. QUẢN LÝ TRẠNG THÁI (STATE) & LOCALSTORAGE
+        // =========================================================================
+        const STORAGE_KEY_DATA = 'vov114_questions_v1';
+        const STORAGE_KEY_PROGRESS = 'vov114_progress_v1';
+
+        let questions = [];
+        let progress = {}; // { [id]: 'new' | 'hard' | 'mastered' }
+        let currentIndex = 0;
+        let currentMode = 'flashcard'; // 'flashcard' | 'cloze' | 'recall'
+        let filterMode = 'all'; // 'all' | 'hard'
+        let isFlipped = false;
+        let highlightKeywords = true;
+        let clozeRatio = 0.3;
+        let currentClozeItems = []; // Lưu thông tin từng ô input của bài điền khuyết hiện tại
+        let lastFocusedClozeInput = null;
+
+        function loadState() {
+            try {
+                const savedData = localStorage.getItem(STORAGE_KEY_DATA);
+                questions = savedData ? JSON.parse(savedData) : JSON.parse(JSON.stringify(DEFAULT_VOV114_DATA));
+            } catch (e) {
+                questions = JSON.parse(JSON.stringify(DEFAULT_VOV114_DATA));
+            }
+
+            try {
+                const savedProg = localStorage.getItem(STORAGE_KEY_PROGRESS);
+                progress = savedProg ? JSON.parse(savedProg) : {};
+            } catch (e) {
+                progress = {};
+            }
+
+            // Đảm bảo mỗi câu đều có trạng thái hợp lệ
+            questions.forEach(q => {
+                if (!progress[q.id]) progress[q.id] = 'new';
+            });
+        }
+
+        function saveProgress() {
+            localStorage.setItem(STORAGE_KEY_PROGRESS, JSON.stringify(progress));
+        }
+
+        function saveQuestions() {
+            localStorage.setItem(STORAGE_KEY_DATA, JSON.stringify(questions));
+        }
+
+        // =========================================================================
+        // 3. HIỂN THỊ GIAO DIỆN & DANH SÁCH CÂU HỎI
+        // =========================================================================
+        function renderSidebar() {
+            const listEl = document.getElementById('question-list');
+            listEl.innerHTML = '';
+
+            let countNew = 0, countHard = 0, countMastered = 0;
+            questions.forEach(q => {
+                const st = progress[q.id] || 'new';
+                if (st === 'new') countNew++;
+                else if (st === 'hard') countHard++;
+                else if (st === 'mastered') countMastered++;
+            });
+
+            // Cập nhật thống kê
+            document.getElementById('stat-new').textContent = countNew;
+            document.getElementById('stat-hard').textContent = countHard;
+            document.getElementById('stat-mastered').textContent = countMastered;
+
+            const pct = questions.length > 0 ? Math.round((countMastered / questions.length) * 100) : 0;
+            document.getElementById('progress-percent').textContent = `${pct}%`;
+            document.getElementById('progress-bar').style.width = `${pct}%`;
+
+            // Lọc danh sách hiển thị
+            const filtered = questions.map((q, idx) => ({ q, idx }))
+                .filter(item => filterMode === 'all' || (progress[item.q.id] === 'hard'));
+
+            if (filtered.length === 0) {
+                listEl.innerHTML = `
+                    <div class="text-center py-8 px-4 text-xs text-zinc-400">
+                        Không có câu nào trong mục "Hay quên". Tuyệt vời!
+                    </div>
+                `;
+                return;
+            }
+
+            filtered.forEach(({ q, idx }) => {
+                const isActive = idx === currentIndex;
+                const st = progress[q.id] || 'new';
+
+                let badgeHtml = '';
+                if (st === 'mastered') {
+                    badgeHtml = `<span class="shrink-0 px-2 py-0.5 text-[10px] font-bold rounded-md bg-[#D9F99D] text-[#18181B]">Đã thuộc</span>`;
+                } else if (st === 'hard') {
+                    badgeHtml = `<span class="shrink-0 px-2 py-0.5 text-[10px] font-bold rounded-md bg-amber-100 text-amber-800">Hay quên</span>`;
+                } else {
+                    badgeHtml = `<span class="shrink-0 px-2 py-0.5 text-[10px] font-semibold rounded-md bg-zinc-100 text-zinc-500">Mới</span>`;
+                }
+
+                const itemBtn = document.createElement('button');
+                itemBtn.onclick = () => selectQuestion(idx);
+                itemBtn.className = `w-full text-left p-3 rounded-2xl border transition flex items-start justify-between gap-2.5 ${
+                    isActive
+                        ? 'bg-[#18181B] text-white border-[#18181B] shadow-sm'
+                        : 'bg-white hover:bg-zinc-50 text-zinc-800 border-zinc-200/80'
+                }`;
+
+                itemBtn.innerHTML = `
+                    <div class="flex items-start gap-2.5 min-w-0">
+                        <span class="shrink-0 w-6 h-6 rounded-lg flex items-center justify-center text-xs font-extrabold ${
+                            isActive ? 'bg-[#D9F99D] text-[#18181B]' : 'bg-zinc-100 text-zinc-600'
+                        }">
+                            ${String(idx + 1).padStart(2, '0')}
+                        </span>
+                        <span class="text-xs font-semibold line-clamp-2 leading-relaxed ${isActive ? 'text-zinc-100' : 'text-zinc-700'}">
+                            ${escapeHtml(q.question)}
+                        </span>
+                    </div>
+                    ${badgeHtml}
+                `;
+                listEl.appendChild(itemBtn);
+            });
+        }
+
+        function setFilter(mode) {
+            filterMode = mode;
+            document.getElementById('filter-all').className = mode === 'all'
+                ? 'px-2.5 py-1 rounded-lg bg-white text-[#18181B] shadow-2xs transition'
+                : 'px-2.5 py-1 rounded-lg text-zinc-500 hover:text-[#18181B] transition';
+            document.getElementById('filter-hard').className = mode === 'hard'
+                ? 'px-2.5 py-1 rounded-lg bg-white text-[#18181B] shadow-2xs transition'
+                : 'px-2.5 py-1 rounded-lg text-zinc-500 hover:text-[#18181B] transition';
+            renderSidebar();
+        }
+
+        function selectQuestion(index) {
+            if (index < 0 || index >= questions.length) return;
+            window.speechSynthesis && window.speechSynthesis.cancel();
+            currentIndex = index;
+            isFlipped = false;
+            renderCurrentQuestion();
+            renderSidebar();
+        }
+
+        function prevQuestion() {
+            const nextIdx = (currentIndex - 1 + questions.length) % questions.length;
+            selectQuestion(nextIdx);
+        }
+
+        function nextQuestion() {
+            const nextIdx = (currentIndex + 1) % questions.length;
+            selectQuestion(nextIdx);
+        }
+
+        function renderCurrentQuestion() {
+            const q = questions[currentIndex];
+            if (!q) return;
+
+            // Header badge & trạng thái
+            document.getElementById('current-q-badge').textContent = `CÂU ${String(currentIndex + 1).padStart(2, '0')} / ${String(questions.length).padStart(2, '0')}`;
+            document.getElementById('question-title').textContent = q.question;
+
+            const st = progress[q.id] || 'new';
+            const pill = document.getElementById('current-status-pill');
+            if (st === 'mastered') {
+                pill.textContent = '✓ Đã thuộc';
+                pill.className = 'px-2.5 py-1 rounded-xl text-xs font-bold bg-[#D9F99D] text-[#18181B]';
+            } else if (st === 'hard') {
+                pill.textContent = '★ Hay quên (Ưu tiên ôn)';
+                pill.className = 'px-2.5 py-1 rounded-xl text-xs font-bold bg-amber-100 text-amber-800';
+            } else {
+                pill.textContent = 'Mới học';
+                pill.className = 'px-2.5 py-1 rounded-xl text-xs font-semibold bg-zinc-200/70 text-zinc-700';
+            }
+
+            // Highlight nút đánh dấu ở footer
+            document.getElementById('btn-status-new').classList.toggle('ring-2', st === 'new');
+            document.getElementById('btn-status-new').classList.toggle('ring-zinc-400', st === 'new');
+            document.getElementById('btn-status-hard').classList.toggle('ring-2', st === 'hard');
+            document.getElementById('btn-status-hard').classList.toggle('ring-amber-400', st === 'hard');
+            document.getElementById('btn-status-mastered').classList.toggle('ring-2', st === 'mastered');
+            document.getElementById('btn-status-mastered').classList.toggle('ring-lime-600', st === 'mastered');
+
+            // Render nội dung theo chế độ đang mở
+            renderFlashcardContent();
+            if (currentMode === 'cloze') {
+                generateClozeTest();
+            } else if (currentMode === 'recall') {
+                clearRecallInput();
+            }
+        }
+
+        function setQuestionStatus(status) {
+            const q = questions[currentIndex];
+            if (!q) return;
+            progress[q.id] = status;
+            saveProgress();
+            renderCurrentQuestion();
+            renderSidebar();
+
+            const labels = { new: 'Mới học', hard: 'Hay quên', mastered: 'Đã thuộc' };
+            showToast(`Đã đánh dấu Câu ${currentIndex + 1}: ${labels[status]}`);
+        }
+
+        function switchMode(mode) {
+            currentMode = mode;
+            window.speechSynthesis && window.speechSynthesis.cancel();
+
+            // Cập nhật Tab UI
+            ['flashcard', 'cloze', 'recall'].forEach(m => {
+                const tab = document.getElementById(`tab-${m}`);
+                const view = document.getElementById(`view-${m}`);
+                if (m === mode) {
+                    tab.className = 'mode-tab flex items-center justify-center gap-2 py-2.5 px-3 rounded-2xl text-xs sm:text-sm font-bold bg-[#18181B] text-white transition';
+                    view.classList.remove('hidden');
+                } else {
+                    tab.className = 'mode-tab flex items-center justify-center gap-2 py-2.5 px-3 rounded-2xl text-xs sm:text-sm font-bold text-zinc-600 hover:bg-zinc-100 transition';
+                    view.classList.add('hidden');
+                }
+            });
+
+            if (mode === 'cloze') {
+                generateClozeTest();
+            } else if (mode === 'recall') {
+                clearRecallInput();
+                setTimeout(() => document.getElementById('recall-textarea').focus(), 50);
+            }
+        }
+
+        // =========================================================================
+        // 4. CHẾ ĐỘ 1: FLASHCARD & BÔI ĐẬM TỪ KHÓA + GIỌNG ĐỌC TIẾNG VIỆT
+        // =========================================================================
+        function formatAnswerWithKeywords(rawText) {
+            let safeHtml = escapeHtml(rawText);
+            if (!highlightKeywords) return safeHtml;
+
+            KEYWORD_PATTERNS.forEach(regex => {
+                safeHtml = safeHtml.replace(regex, match => `<span class="kw-highlight">${match}</span>`);
+            });
+            return safeHtml;
+        }
+
+        function renderFlashcardContent() {
+            const q = questions[currentIndex];
+            const frontEl = document.getElementById('fc-front');
+            const backEl = document.getElementById('fc-back');
+            const boxEl = document.getElementById('flashcard-box');
+
+            document.getElementById('fc-answer-content').innerHTML = formatAnswerWithKeywords(q.answer);
+
+            if (isFlipped) {
+                frontEl.classList.add('hidden');
+                backEl.classList.remove('hidden');
+                boxEl.classList.remove('border-dashed', 'bg-zinc-50/70');
+                boxEl.classList.add('border-solid', 'border-[#18181B]', 'bg-white', 'shadow-xs');
+            } else {
+                frontEl.classList.remove('hidden');
+                backEl.classList.add('hidden');
+                boxEl.classList.add('border-dashed', 'bg-zinc-50/70');
+                boxEl.classList.remove('border-solid', 'border-[#18181B]', 'bg-white', 'shadow-xs');
+            }
+        }
+
+        function flipFlashcard() {
+            isFlipped = !isFlipped;
+            renderFlashcardContent();
+        }
+
+        function toggleKeywords() {
+            highlightKeywords = !highlightKeywords;
+            const btn = document.getElementById('btn-toggle-kw');
+            if (highlightKeywords) {
+                btn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-[#D9F99D] text-[#18181B] border border-lime-300 transition';
+                btn.innerHTML = `<i data-lucide="highlighter" class="w-3.5 h-3.5"></i><span>Bôi đậm từ khóa: BẬT</span>`;
+            } else {
+                btn.className = 'flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold bg-zinc-100 text-zinc-600 border border-zinc-200 transition';
+                btn.innerHTML = `<i data-lucide="highlighter" class="w-3.5 h-3.5"></i><span>Bôi đậm từ khóa: TẮT</span>`;
+            }
+            lucide.createIcons();
+            renderFlashcardContent();
+        }
+
+        function speakCurrentText() {
+            if (!('speechSynthesis' in window)) {
+                showToast('Trình duyệt của bạn không hỗ trợ đọc giọng nói.');
+                return;
+            }
+            window.speechSynthesis.cancel();
+
+            const q = questions[currentIndex];
+            const cleanAnswer = q.answer.replace(/^[-+]\s*/gm, '').replace(/\n+/g, '. ');
+            const textToRead = `Câu hỏi: ${q.question}. Đáp án: ${cleanAnswer}`;
+
+            const utterance = new SpeechSynthesisUtterance(textToRead);
+            utterance.lang = 'vi-VN';
+            utterance.rate = 1.0;
+
+            const voices = window.speechSynthesis.getVoices();
+            const viVoice = voices.find(v => v.lang.includes('vi'));
+            if (viVoice) utterance.voice = viVoice;
+
+            window.speechSynthesis.speak(utterance);
+            showToast('Đang đọc câu hỏi và đáp án tiếng Việt...');
+        }
+
+        // =========================================================================
+        // 5. CHẾ ĐỘ 2: ĐIỀN KHUYẾT TĂNG DẦN (CLOZE DELETION)
+        // =========================================================================
+        function setClozeRatio(ratio) {
+            clozeRatio = ratio;
+            [0.3, 0.6, 0.9].forEach(r => {
+                const btn = document.getElementById(`cloze-${Math.round(r * 100)}`);
+                if (r === ratio) {
+                    btn.className = 'cloze-ratio-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-[#18181B] text-white transition';
+                } else {
+                    btn.className = 'cloze-ratio-btn px-2.5 py-1 rounded-lg text-xs font-bold bg-white text-zinc-600 border border-zinc-200 hover:bg-zinc-100 transition';
+                }
+            });
+            generateClozeTest();
+        }
+
+        function generateClozeTest() {
+            const q = questions[currentIndex];
+            const container = document.getElementById('cloze-container');
+            document.getElementById('cloze-feedback').textContent = 'Điền vào các ô trống (ưu tiên từ khóa quan trọng), nhấn Enter để kiểm tra.';
+            document.getElementById('cloze-feedback').className = 'text-xs font-bold text-zinc-500';
+
+            // Xác định vùng từ khóa trong câu để ưu tiên ẩn
+            const keywordCharMask = new Array(q.answer.length).fill(false);
+            KEYWORD_PATTERNS.forEach(regex => {
+                let match;
+                const localRegex = new RegExp(regex.source, 'g');
+                while ((match = localRegex.exec(q.answer)) !== null) {
+                    for (let i = match.index; i < match.index + match[0].length; i++) {
+                        keywordCharMask[i] = true;
+                    }
+                }
+            });
+
+            // Tách văn bản thành các token (từ chữ/số vs dấu câu/khoảng trắng/xuống dòng)
+            const tokenRegex = /([a-zA-ZÀ-ỹ0-9]+)|([^a-zA-ZÀ-ỹ0-9]+)/g;
+            const tokens = [];
+            let m;
+            while ((m = tokenRegex.exec(q.answer)) !== null) {
+                const isWord = Boolean(m[1]);
+                const text = m[0];
+                const isKeyword = isWord && keywordCharMask[m.index];
+                tokens.push({ text, isWord, isKeyword, index: tokens.length });
+            }
+
+            // Lọc danh sách các từ ứng viên có thể ẩn (độ dài >= 2 hoặc là số)
+            const candidateWords = tokens.filter(t => t.isWord && (t.text.length >= 2 || /\d/.test(t.text)));
+            const targetHideCount = Math.max(1, Math.round(candidateWords.length * clozeRatio));
+
+            // Chấm điểm ưu tiên ẩn: từ khóa + số liệu + độ dài + ngẫu nhiên
+            const scoredCandidates = candidateWords.map(t => {
+                let weight = Math.random() * 1.2;
+                if (t.isKeyword) weight += 1.5;
+                if (/\d/.test(t.text)) weight += 1.2;
+                if (t.text.length >= 4) weight += 0.4;
+                return { tokenIndex: t.index, weight };
+            });
+
+            scoredCandidates.sort((a, b) => b.weight - a.weight);
+            const hiddenSet = new Set(scoredCandidates.slice(0, targetHideCount).map(item => item.tokenIndex));
+
+            // Render HTML
+            currentClozeItems = [];
+            lastFocusedClozeInput = null;
+            let html = '';
+
+            tokens.forEach(t => {
+                if (hiddenSet.has(t.index)) {
+                    const clozeIdx = currentClozeItems.length;
+                    const widthCh = Math.max(4, t.text.length + 2);
+                    currentClozeItems.push({
+                        id: `cloze-inp-${clozeIdx}`,
+                        expected: t.text
+                    });
+                    html += `<input type="text" id="cloze-inp-${clozeIdx}" data-expected="${escapeHtml(t.text)}" autocomplete="off" spellcheck="false" style="width: ${widthCh}ch" class="cloze-input" onkeydown="handleClozeKeydown(event, ${clozeIdx})" onfocus="lastFocusedClozeInput = this" />`;
+                } else {
+                    if (t.text === '\n') {
+                        html += '<br>';
+                    } else {
+                        html += escapeHtml(t.text);
+                    }
+                }
+            });
+
+            container.innerHTML = html;
+
+            // Focus vào ô trống đầu tiên
+            if (currentClozeItems.length > 0) {
+                setTimeout(() => {
+                    const first = document.getElementById('cloze-inp-0');
+                    if (first) first.focus();
+                }, 50);
+            }
+        }
+
+        function handleClozeKeydown(e, idx) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                checkClozeAnswers();
+            }
+        }
+
+        function normalizeWord(str) {
+            return str.trim().toLowerCase().normalize('NFC');
+        }
+
+        function checkClozeAnswers() {
+            if (currentClozeItems.length === 0) return;
+            let correctCount = 0;
+
+            currentClozeItems.forEach(item => {
+                const inp = document.getElementById(item.id);
+                if (!inp) return;
+                const userVal = normalizeWord(inp.value);
+                const expectedVal = normalizeWord(item.expected);
+
+                inp.classList.remove('cloze-correct', 'cloze-wrong');
+                if (userVal === expectedVal) {
+                    inp.classList.add('cloze-correct');
+                    correctCount++;
+                } else {
+                    inp.classList.add('cloze-wrong');
+                }
+            });
+
+            const fb = document.getElementById('cloze-feedback');
+            const total = currentClozeItems.length;
+            if (correctCount === total) {
+                fb.textContent = `Xuất sắc! Chính xác 100% (${correctCount}/${total} từ).`;
+                fb.className = 'text-xs font-extrabold text-emerald-700';
+                showToast('Chính xác tuyệt đối 100%!');
+            } else {
+                fb.textContent = `Đúng ${correctCount}/${total} ô trống. Các ô màu đỏ chưa khớp, hãy sửa lại hoặc bấm Gợi ý.`;
+                fb.className = 'text-xs font-bold text-rose-600';
+            }
+        }
+
+        function hintFirstMissingCloze() {
+            // Tìm ô đang focus hoặc ô trống/sai đầu tiên
+            let targetInp = lastFocusedClozeInput;
+            if (!targetInp || normalizeWord(targetInp.value) === normalizeWord(targetInp.dataset.expected)) {
+                targetInp = currentClozeItems
+                    .map(item => document.getElementById(item.id))
+                    .find(inp => inp && normalizeWord(inp.value) !== normalizeWord(inp.dataset.expected));
+            }
+
+            if (!targetInp) {
+                showToast('Tất cả các ô đều đã điền đúng!');
+                return;
+            }
+
+            const expected = targetInp.dataset.expected;
+            const current = targetInp.value.trim();
+            // Điền thêm 1 ký tự tiếp theo của đáp án
+            const nextLen = Math.min(expected.length, current.length + 1);
+            targetInp.value = expected.slice(0, nextLen);
+            targetInp.classList.remove('cloze-wrong');
+            targetInp.focus();
+        }
+
+        function revealAllCloze() {
+            currentClozeItems.forEach(item => {
+                const inp = document.getElementById(item.id);
+                if (!inp) return;
+                inp.value = item.expected;
+                inp.classList.remove('cloze-wrong');
+                inp.classList.add('cloze-correct');
+            });
+            const fb = document.getElementById('cloze-feedback');
+            fb.textContent = 'Đã hiển thị toàn bộ đáp án chuẩn.';
+            fb.className = 'text-xs font-bold text-zinc-600';
+        }
+
+        // =========================================================================
+        // 6. CHẾ ĐỘ 3: GÕ MÙ & SO SÁNH DIFF TỪNG TỪ (LCS ALGORITHM)
+        // =========================================================================
+        function updateRecallWordCount() {
+            const text = document.getElementById('recall-textarea').value.trim();
+            const words = text ? text.split(/\s+/).length : 0;
+            document.getElementById('recall-word-count').textContent = `${words} từ`;
+        }
+
+        function clearRecallInput() {
+            document.getElementById('recall-textarea').value = '';
+            document.getElementById('diff-result-box').classList.add('hidden');
+            updateRecallWordCount();
+        }
+
+        // Tokenize câu thành mảng từ để so sánh (bỏ qua dấu câu thừa ở đầu/cuối từ khi đối chiếu)
+        function tokenizeForDiff(text) {
+            return text
+                .replace(/\n+/g, ' ')
+                .trim()
+                .split(/\s+/)
+                .filter(Boolean);
+        }
+
+        function cleanTokenForCompare(token) {
+            return token
+                .toLowerCase()
+                .replace(/^[-+.,;:()!?"'“”]+|[-+.,;:()!?"'“”]+$/g, '')
+                .normalize('NFC');
+        }
+
+        // Thuật toán LCS (Longest Common Subsequence) ở mức từ
+        function computeWordDiff(expectedTokens, userTokens) {
+            const m = expectedTokens.length;
+            const n = userTokens.length;
+            const dp = Array.from({ length: m + 1 }, () => new Array(n + 1).fill(0));
+
+            for (let i = 1; i <= m; i++) {
+                const expClean = cleanTokenForCompare(expectedTokens[i - 1]);
+                for (let j = 1; j <= n; j++) {
+                    const usrClean = cleanTokenForCompare(userTokens[j - 1]);
+                    if (expClean === usrClean && expClean !== '') {
+                        dp[i][j] = dp[i - 1][j - 1] + 1;
+                    } else {
+                        dp[i][j] = Math.max(dp[i - 1][j], dp[i][j - 1]);
+                    }
+                }
+            }
+
+            // Truy vết kết quả diff
+            const ops = [];
+            let i = m, j = n;
+            while (i > 0 || j > 0) {
+                if (i > 0 && j > 0 && cleanTokenForCompare(expectedTokens[i - 1]) === cleanTokenForCompare(userTokens[j - 1]) && cleanTokenForCompare(expectedTokens[i - 1]) !== '') {
+                    ops.push({ type: 'equal', text: expectedTokens[i - 1] });
+                    i--; j--;
+                } else if (j > 0 && (i === 0 || dp[i][j - 1] >= dp[i - 1][j])) {
+                    ops.push({ type: 'extra', text: userTokens[j - 1] });
+                    j--;
+                } else {
+                    ops.push({ type: 'missing', text: expectedTokens[i - 1] });
+                    i--;
+                }
+            }
+            return { ops: ops.reverse(), matchedCount: dp[m][n] };
+        }
+
+        function evaluateBlindRecall() {
+            const userInput = document.getElementById('recall-textarea').value.trim();
+            if (!userInput) {
+                showToast('Bạn hãy nhập nội dung câu trả lời trước khi chấm điểm.');
+                document.getElementById('recall-textarea').focus();
+                return;
+            }
+
+            const q = questions[currentIndex];
+            const expectedTokens = tokenizeForDiff(q.answer);
+            const userTokens = tokenizeForDiff(userInput);
+
+            const { ops, matchedCount } = computeWordDiff(expectedTokens, userTokens);
+            const accuracy = expectedTokens.length > 0 ? Math.round((matchedCount / expectedTokens.length) * 100) : 0;
+
+            const scoreBadge = document.getElementById('diff-score-badge');
+            scoreBadge.textContent = `${accuracy}% (${matchedCount}/${expectedTokens.length} từ)`;
+            if (accuracy >= 85) {
+                scoreBadge.className = 'px-3 py-0.5 rounded-full text-sm font-extrabold bg-[#D9F99D] text-[#18181B]';
+            } else if (accuracy >= 50) {
+                scoreBadge.className = 'px-3 py-0.5 rounded-full text-sm font-extrabold bg-amber-200 text-amber-900';
+            } else {
+                scoreBadge.className = 'px-3 py-0.5 rounded-full text-sm font-extrabold bg-rose-200 text-rose-900';
+            }
+
+            const diffHtml = ops.map(op => {
+                const safe = escapeHtml(op.text);
+                if (op.type === 'equal') {
+                    return `<span class="bg-emerald-100 text-emerald-900 px-1 py-0.5 rounded-xs mx-0.5">${safe}</span>`;
+                } else if (op.type === 'missing') {
+                    return `<span class="bg-amber-100 text-amber-900 border-b-2 border-amber-400 px-1 py-0.5 rounded-xs mx-0.5" title="Từ bị thiếu">${safe}</span>`;
+                } else {
+                    return `<span class="bg-rose-100 text-rose-700 line-through px-1 py-0.5 rounded-xs mx-0.5" title="Từ dư hoặc sai">${safe}</span>`;
+                }
+            }).join(' ');
+
+            document.getElementById('diff-output').innerHTML = diffHtml;
+            document.getElementById('diff-result-box').classList.remove('hidden');
+        }
+
+        // =========================================================================
+        // 7. QUẢN LÝ JSON & MODAL & PHÍM TẮT
+        // =========================================================================
+        function openJsonModal() {
+            document.getElementById('json-editor').value = JSON.stringify(questions, null, 2);
+            document.getElementById('json-modal').classList.remove('hidden');
+        }
+
+        function closeJsonModal() {
+            document.getElementById('json-modal').classList.add('hidden');
+        }
+
+        function copyJsonToClipboard() {
+            const editor = document.getElementById('json-editor');
+            editor.select();
+            document.execCommand('copy');
+            showToast('Đã sao chép dữ liệu JSON vào bộ nhớ tạm!');
+        }
+
+        function restoreDefaultVov114() {
+            document.getElementById('json-editor').value = JSON.stringify(DEFAULT_VOV114_DATA, null, 2);
+            showToast('Đã nạp lại bộ 10 câu gốc VOV114. Bấm "Lưu & Áp dụng" để hoàn tất.');
+        }
+
+        function saveJsonData() {
+            try {
+                const parsed = JSON.parse(document.getElementById('json-editor').value);
+                if (!Array.isArray(parsed) || parsed.length === 0) {
+                    showToast('Lỗi: Dữ liệu JSON phải là một mảng danh sách câu hỏi không rỗng.');
+                    return;
+                }
+                const valid = parsed.every(item => typeof item.question === 'string' && typeof item.answer === 'string');
+                if (!valid) {
+                    showToast('Lỗi: Mỗi phần tử phải có trường "question" và "answer".');
+                    return;
+                }
+                questions = parsed.map((item, idx) => ({
+                    id: item.id || idx + 1,
+                    question: item.question.trim(),
+                    answer: item.answer.trim()
+                }));
+                questions.forEach(q => {
+                    if (!progress[q.id]) progress[q.id] = 'new';
+                });
+                saveQuestions();
+                saveProgress();
+                currentIndex = 0;
+                closeJsonModal();
+                renderSidebar();
+                renderCurrentQuestion();
+                showToast(`Đã cập nhật thành công ${questions.length} câu hỏi!`);
+            } catch (err) {
+                showToast('Lỗi cú pháp JSON! Vui lòng kiểm tra lại dấu ngoặc hoặc dấu phẩy.');
+            }
+        }
+
+        function confirmResetProgress() {
+            document.getElementById('reset-modal').classList.remove('hidden');
+        }
+
+        function closeResetModal() {
+            document.getElementById('reset-modal').classList.add('hidden');
+        }
+
+        function executeResetProgress() {
+            questions.forEach(q => { progress[q.id] = 'new'; });
+            saveProgress();
+            closeResetModal();
+            renderSidebar();
+            renderCurrentQuestion();
+            showToast('Đã đặt lại tiến độ học về ban đầu.');
+        }
+
+        // Phím tắt toàn cục
+        document.addEventListener('keydown', (e) => {
+            const activeTag = document.activeElement.tagName.toLowerCase();
+            const isTyping = activeTag === 'input' || activeTag === 'textarea';
+
+            // Ctrl + Enter trong chế độ Gõ mù -> Chấm điểm ngay
+            if ((e.ctrlKey || e.metaKey) && e.key === 'Enter' && currentMode === 'recall') {
+                e.preventDefault();
+                evaluateBlindRecall();
+                return;
+            }
+
+            if (isTyping) return;
+
+            if (e.code === 'Space' && currentMode === 'flashcard') {
+                e.preventDefault();
+                flipFlashcard();
+            } else if (e.key === 'ArrowRight') {
+                nextQuestion();
+            } else if (e.key === 'ArrowLeft') {
+                prevQuestion();
+            } else if (e.key === '1') {
+                switchMode('flashcard');
+            } else if (e.key === '2') {
+                switchMode('cloze');
+            } else if (e.key === '3') {
+                switchMode('recall');
+            }
+        });
+
+        // Tiện ích Escape HTML & Toast thông báo
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function showToast(message) {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            toast.className = 'bg-[#18181B] text-white text-xs font-semibold px-4 py-3 rounded-2xl shadow-lg border border-zinc-700 flex items-center gap-2 transition-all duration-300 transform translate-y-2 opacity-0';
+            toast.innerHTML = `<span class="w-2 h-2 rounded-full bg-[#D9F99D]"></span><span>${escapeHtml(message)}</span>`;
+            container.appendChild(toast);
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 2600);
+        }
+
+        // Khởi chạy ứng dụng
+        window.addEventListener('DOMContentLoaded', () => {
+            loadState();
+            renderSidebar();
+            renderCurrentQuestion();
+            lucide.createIcons();
+            // Nạp trước danh sách giọng đọc cho Web Speech API
+            if ('speechSynthesis' in window) {
+                window.speechSynthesis.getVoices();
+            }
+        });
+    </script>
+</body>
+</html>
